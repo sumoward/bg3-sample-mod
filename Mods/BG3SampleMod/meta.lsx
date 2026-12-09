@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="7" revision="1" build="3" />
+    <region id="Config">
+        <node id="root">
+            <children>
+                <node id="Dependencies" />
+                <node id="ModuleInfo">
+                    <attribute id="Author" type="LSString" value="BG3 Sample Mod contributors" />
+                    <attribute id="Description" type="LSString" value="A small Script Extender and Stats example." />
+                    <!-- Folder matches the directory under both Mods and Public. -->
+                    <attribute id="Folder" type="LSString" value="BG3SampleMod" />
+                    <attribute id="Name" type="LSString" value="BG3 Sample Mod" />
+                    <attribute id="Type" type="FixedString" value="Add-on" />
+                    <!-- This UUID identifies the mod independently of its display name. -->
+                    <attribute id="UUID" type="FixedString" value="73abec7f-4e20-4f39-a4cc-e9e9e55b9383" />
+                    <!-- BG3 packs version 1.0.0.0 into a single 64-bit integer. -->
+                    <attribute id="Version64" type="int64" value="36028797018963968" />
+                </node>
+            </children>
+        </node>
+    </region>
+</save>
