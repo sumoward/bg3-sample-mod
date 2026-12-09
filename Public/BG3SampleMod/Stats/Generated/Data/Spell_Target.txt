@@ -1,0 +1,9 @@
+// A new spell ID avoids overwriting vanilla Guidance.
+new entry "Target_BG3SampleMod_Guidance"
+type "SpellData"
+using "Target_Guidance"
+data "SpellType" "Target"
+// Inherit the effect and UI text, but increase range from 1.5 m to 9 m.
+data "TargetRadius" "9"
+// SpellFlags replaces the parent field; keep the vanilla flags except IsMelee.
+data "SpellFlags" "HasVerbalComponent;HasSomaticComponent;IsSpell;IsConcentration"
