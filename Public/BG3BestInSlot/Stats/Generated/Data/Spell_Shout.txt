@@ -1,0 +1,13 @@
+// The action has no direct Stats effect or resource cost. The server handles CastedSpell.
+new entry "Shout_BG3BestInSlot_Summon"
+type "SpellData"
+data "SpellType" "Shout"
+data "AIFlags" "CanNotUse"
+data "TargetConditions" "Self()"
+data "Autocast" "Yes"
+data "Icon" "Action_Dash"
+data "DisplayName" "hc56e79fbgdf85g41fbg86c1g37c7b12ea2d8;1"
+data "Description" "heb414880gb316g4d5dg83a7g71d6d6a170f3;1"
+data "CastTextEvent" "Cast"
+data "VerbalIntent" "Utility"
+data "SpellFlags" "ImmediateCast;IgnoreSilence;NoCameraMove;UnavailableInDialogs"

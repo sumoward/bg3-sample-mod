@@ -2,6 +2,8 @@
 
 A small PC mod for learning how Baldur’s Gate 3 mods are written. It logs when a level starts and when combat begins, and gives you a console command to turn those messages on or off. It also defines a separate, longer-range version of Guidance without replacing the original spell. The mod does not give anyone the new spell automatically.
 
+This repo also includes [BG3 Best in Slot](#bg3-best-in-slot-add-on), a separate add-on that lets you summon equipment for every slot.
+
 ## What language do I use?
 
 - **Lua** is the programming language used here. [Norbyte’s BG3 Script Extender][se] loads the scripts and supplies the `Ext` APIs, including event hooks and the developer console.
@@ -34,13 +36,14 @@ For a first edit, change `logEvents = true` to `false` in `Settings.lua` and reb
    { "CreateConsole": true }
    ```
 
-3. Download and extract a Windows release of [LSLib][lslib]. From the repo root in PowerShell, copy just the mod folders into a staging directory and pack it with the included `Divine.exe`. Update `$divine` to point to the extracted tool:
+3. Download and extract a Windows release of [LSLib][lslib]. From the repo root in PowerShell, copy just the sample's mod folders into a staging directory and pack them with the included `Divine.exe`. Update `$divine` to point to the extracted tool:
 
    ```powershell
    $divine = 'C:\Tools\LSLib\Tools\Divine.exe'
    $stage = Join-Path $env:TEMP ("bg3-sample-" + [guid]::NewGuid())
-   New-Item -ItemType Directory -Path $stage | Out-Null
-   Copy-Item -Path .\Mods, .\Public -Destination $stage -Recurse
+   New-Item -ItemType Directory -Path "$stage\Mods", "$stage\Public" | Out-Null
+   Copy-Item .\Mods\BG3SampleMod "$stage\Mods" -Recurse
+   Copy-Item .\Public\BG3SampleMod "$stage\Public" -Recurse
    & $divine -g bg3 -a create-package -s $stage -d "$PWD\BG3SampleMod.pak"
    ```
 
@@ -55,9 +58,56 @@ For a first edit, change `logEvents = true` to `false` in `Settings.lua` and reb
 
    To cast it, run `Osi.AddSpell(Osi.GetHostCharacter(), "Target_BG3SampleMod_Guidance")` in that disposable save, then look for **Guidance** in the host character’s spellbook. The name is inherited, so use a character without the original Guidance to avoid confusing them. Check whether you can target an ally more than 1.5 metres away. Remove the spell with `Osi.RemoveSpell(Osi.GetHostCharacter(), "Target_BG3SampleMod_Guidance")` or discard the test save.
 
+## BG3 Best in Slot add-on
+
+This standalone add-on picks one strong vanilla item per combat slot and one cosmetic item per non-combat slot. “Best” depends on your build: this list favors a versatile melee weapon and shield, two hand crossbows, and broadly useful defenses. The add-on puts items in your inventory; it doesn't equip them, grant proficiency, remove original world items, or advance quests. It skips copies of the exact item template that the recipient already has in their inventory or equipped. Other characters' inventories and the camp chest don't count.
+
+### Package and install
+
+Install Script Extender as above. With `$divine` set to your LSLib executable, run this from the repo root in PowerShell. The English source XML is compiled to a game-readable `.loca`; only the compiled file goes into the package.
+
+```powershell
+$stage = Join-Path $env:TEMP ("bg3-bis-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path "$stage\Mods", "$stage\Public", "$stage\Localization\English" | Out-Null
+Copy-Item .\Mods\BG3BestInSlot "$stage\Mods" -Recurse
+Copy-Item .\Public\BG3BestInSlot "$stage\Public" -Recurse
+& $divine -g bg3 -a convert-loca -s "$PWD\Localization\English\BG3BestInSlot.xml" -d "$stage\Localization\English\BG3BestInSlot.loca"
+if ($LASTEXITCODE -ne 0) { throw 'Localization conversion failed' }
+& $divine -g bg3 -a create-package -s $stage -d "$PWD\BG3BestInSlot.pak"
+if ($LASTEXITCODE -ne 0) { throw 'Package creation failed' }
+```
+
+Copy `BG3BestInSlot.pak` to the game's Mods directory as above. Move **BG3 Best in Slot** to **Active Mods** in BG3 Mod Manager and export the order. **BG3 Sample Mod** is not required.
+
+### Summon gear
+
+- **In game:** Load a disposable save. The host avatar should learn **Summon Best-in-Slot Gear** when the level is ready. Find it in the spellbook or hotbar, then activate it to add all missing items. If it doesn't appear after loading, run `!bis learn` in the server console. Try it again after equipping one of the items; no duplicate of that item should appear.
+- **Script Extender server console:** Use `!bis list` for the slot names, `!bis summon helmet` for one slot, or `!bis summon all` for everything. Console summons go to the host avatar, not whichever party member is selected.
+
+| Slot argument | Item |
+| --- | --- |
+| `helmet` | Helm of Balduran |
+| `cloak` | Cloak of Protection |
+| `breast` | Helldusk Armour |
+| `gloves` | Helldusk Gloves |
+| `boots` | Helldusk Boots |
+| `amulet` | Amulet of Greater Health |
+| `ring1` | Ring of Protection |
+| `ring2` | Risky Ring |
+| `melee-main` | Nyrulna |
+| `melee-offhand` | Viconia's Walking Fortress |
+| `ranged-main` | Hellfire Hand Crossbow |
+| `ranged-offhand` | Ne'er Misser |
+| `instrument` | Lute |
+| `camp-clothes` | Elegant Robe |
+| `camp-shoes` | Tasteful Boots |
+| `underwear` | Human Underwear |
+
+To change a pick, edit `Mods/BG3BestInSlot/ScriptExtender/Lua/Server/Gear.lua`. Each entry cites its vanilla root template UUID; replace the UUID key and display name, leaving the slot fields as they are. `Server/Summon.lua` uses `TemplateAddTo` for both triggers. The Shout definition in `Public/BG3BestInSlot/Stats/Generated/Data/Spell_Shout.txt` gives players a button, and the Lua `CastedSpell` listener adds the gear only after the cast completes.
+
 ## Run the checks without BG3
 
-On Ubuntu (or WSL), install `lua5.4`, `libxml2-utils`, and `python3`, then run `bash scripts/check.sh`. GitHub Actions runs the same command. It compiles the Lua files for syntax checking, parses the LSX and JSON, and tests listener registration and the console toggle with mocked Script Extender APIs. It does not build a `.pak`, validate Stats against the game, or run BG3. Packaging and in-game behavior have not been verified on this Linux environment.
+On Ubuntu (or WSL), install `lua5.4`, `libxml2-utils`, and `python3`, then run `bash scripts/check.sh`. GitHub Actions runs the same command. It checks Lua, XML, and JSON syntax and runs mocked Script Extender tests for the logging toggle, summon triggers, and duplicate handling. It does not build a `.pak`, validate Stats against the game, or run BG3. Packaging and in-game behavior have not been verified on this Linux environment.
 
 ## References
 
