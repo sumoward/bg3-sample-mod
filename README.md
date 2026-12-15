@@ -125,3 +125,11 @@ On Ubuntu (or WSL), install `lua5.4`, `libxml2-utils`, and `python3`, then run `
 [combat]: https://docs.baldursgate3.game/index.php?title=CombatStarted
 [spell]: https://docs.baldursgate3.game/index.php?title=AddSpell
 [lua]: https://www.lua.org/manual/5.4/
+
+## Documentation
+
+- [Wiki](https://github.com/sumoward/bg3-sample-mod/wiki) — project notes and AI lessons learned. In-repo seed pages are under [`wiki/`](wiki/Home.md) until published to the GitHub wiki.
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- Licence: MIT — see [`LICENSE`](LICENSE).
